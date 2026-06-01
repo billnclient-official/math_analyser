@@ -27,7 +27,8 @@ const longScheme = [
 function getStatus(marks) {
   if (marks < 34) return ["Danger Zone", "Prepare more chapters", "#ef4444"];
   if (marks < 50) return ["Pass Possible", "But not fully safe", "#f59e0b"];
-  if (marks < 70) return ["Good Preparation", "You are in safe area", "#22c55e"];
+  if (marks < 70)
+    return ["Good Preparation", "You are in safe area", "#22c55e"];
   if (marks < 90) return ["Excellent", "Strong paper coverage", "#06b6d4"];
   return ["Beast Mode", "Almost full paper covered", "#8b5cf6"];
 }
@@ -143,17 +144,20 @@ export default function App() {
       return sum + Math.min(preparedQuestions, group.attempt) * 2;
     }, 0);
 
-    const longAvailable = longScheme.filter((q) => {
-      return selected[q.a]?.long && selected[q.b]?.long;
+    const longParts = [];
+
+    longScheme.forEach((q) => {
+      if (selected[q.a]?.long) longParts.push(`${q.q}(a)`);
+      if (selected[q.b]?.long) longParts.push(`${q.q}(b)`);
     });
 
-    const longMarks = Math.min(longAvailable.length, 3) * 10;
+    const longMarks = Math.min(longParts.length * 5, 30);
 
     return {
       mcqMarks,
       shortMarks,
       longMarks,
-      longAvailable,
+      longParts,
       total: mcqMarks + shortMarks + longMarks,
     };
   }, [selected]);
@@ -171,7 +175,9 @@ export default function App() {
               <h1>Math Part-II Analyser</h1>
               <p>Chapter-wise paper coverage calculator</p>
             </div>
-            <button className="reset" onClick={reset}>Reset</button>
+            <button className="reset" onClick={reset}>
+              Reset
+            </button>
           </div>
 
           <section className="grid">
@@ -225,7 +231,10 @@ export default function App() {
                   const active = s.mcq || s.short || s.long;
 
                   return (
-                    <div className={`chapter ${active ? "active" : ""}`} key={ch.id}>
+                    <div
+                      className={`chapter ${active ? "active" : ""}`}
+                      key={ch.id}
+                    >
                       <div className="num">{ch.id}</div>
 
                       <div className="info">
@@ -301,7 +310,9 @@ export default function App() {
               })}
 
               <div className="row">
-                <span><b>Attempt rule</b></span>
+                <span>
+                  <b>Attempt rule</b>
+                </span>
                 <span>Any 3 out of 5</span>
               </div>
             </div>
